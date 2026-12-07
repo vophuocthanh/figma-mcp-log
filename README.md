@@ -291,7 +291,7 @@ Any client that speaks MCP over stdio works. Use command `npx` with args `["-y",
 
 | Variable | What it does |
 |---|---|
-| `FIGMA_MCP_READONLY=1` | Only tools that never change the Figma file are offered (see [Read-only mode](#-read-only-mode)) |
+| `FIGMA_MCP_READONLY=1` | Only tools that never change the Figma file are offered (see [Read-only mode](https://github.com/vophuocthanh/figma-mcp-log#-read-only-mode)) |
 | `FIGMA_MCP_PORT=2001` | Use another bridge port if 2000 is taken. Must be 2000–2009, the ports the plugin looks on |
 
 Example for Claude CLI: `claude mcp add -e FIGMA_MCP_READONLY=1 figma-console -- npx -y figma-mcp-log@latest`
@@ -340,7 +340,7 @@ Ask your AI:
 List the pages of my open Figma file.
 ```
 
-You should get your page names back. If you get *"no Figma plugin is connected"*, the plugin window is closed or still searching; see [Troubleshooting](#-troubleshooting).
+You should get your page names back. If you get *"no Figma plugin is connected"*, the plugin window is closed or still searching; see [Troubleshooting](https://github.com/vophuocthanh/figma-mcp-log#-troubleshooting).
 
 ### Step 4 — Try it
 
@@ -452,7 +452,5 @@ Want the AI to read designs but never change them? Set `FIGMA_MCP_READONLY=1` on
 ## 📄 License
 
 [MIT](https://github.com/vophuocthanh/figma-mcp-log/blob/main/LICENSE) — © [ThanhDev](https://github.com/vophuocthanh)
-
-> Forked from [hoangann2000/figma-mcp-console](https://github.com/hoangann2000/figma-mcp-console) by T.ann. Thanks for the original work.
 
 > This is an independent community project, not affiliated with or endorsed by Figma, Inc. "Figma" is a trademark of Figma, Inc.

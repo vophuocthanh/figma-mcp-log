@@ -1,6 +1,6 @@
 {
   "name": "figma-mcp-log",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "scripts": {
     "prepublishOnly": "cp ../README.md ./README.md"
   },
@@ -25,11 +25,21 @@
   },
   "keywords": [
     "figma",
+    "figma-plugin",
+    "figjam",
     "mcp",
+    "mcp-server",
     "model-context-protocol",
     "claude",
+    "claude-code",
+    "codex",
     "cursor",
-    "design"
+    "copilot",
+    "ai",
+    "design",
+    "design-to-code",
+    "design-tokens",
+    "tailwind"
   ],
   "author": "ThanhDev",
   "license": "MIT"
