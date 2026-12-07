@@ -10,7 +10,7 @@
   },
   "files": [
     "run.js",
-    "plugin/"
+    "bin/"
   ],
   "engines": {
     "node": ">=18"
@@ -42,13 +42,5 @@
     "tailwind"
   ],
   "author": "ThanhDev",
-  "license": "MIT",
-  "optionalDependencies": {
-    "figma-mcp-log-darwin-arm64": "1.2.0",
-    "figma-mcp-log-darwin-x64": "1.2.0",
-    "figma-mcp-log-linux-arm64": "1.2.0",
-    "figma-mcp-log-linux-x64": "1.2.0",
-    "figma-mcp-log-win32-arm64": "1.2.0",
-    "figma-mcp-log-win32-x64": "1.2.0"
-  }
+  "license": "MIT"
 }

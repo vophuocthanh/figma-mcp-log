@@ -11,7 +11,7 @@ AI client ──(MCP stdio)──▶ server Go (figma-mcp) ──(WebSocket loca
 - **Server Go** (`cmd/figma-mcp`, `internal/`): nói chuyện MCP với AI, đăng ký 69 tool.
 - **Bridge** (`internal/bridge`): một cổng cục bộ `localhost:2000` dùng chung. Server MCP nào chạy trước sẽ giữ cổng, các server sau tự nối vào. Nếu chủ cổng thoát, session khác tiếp quản trong ~1 giây.
 - **Plugin Figma** (`plugin/`): chạy trong Figma Desktop, thực thi lệnh bằng Plugin API rồi trả kết quả.
-- **npm** (`npm/`): phát hành qua `npx figma-mcp-log`, có lệnh `install-plugin` để tải plugin về máy. Gói chính (~40 KB) chỉ chứa `run.js` và plugin; binary nằm trong 6 gói con `figma-mcp-log-<os>-<cpu>` (~4 MB mỗi gói), npm chỉ tải gói khớp với máy người dùng.
+- **npm** (`npm/`): phát hành qua `npx figma-mcp-log`, có lệnh `install-plugin` để tải plugin về máy.
 
 ## 69 tool MCP
 

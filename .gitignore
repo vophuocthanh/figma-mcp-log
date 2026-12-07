@@ -4,8 +4,6 @@ bin/
 dist/
 plugin.zip
 npm/bin/
-npm/plugin/
-npm/platforms/
 npm/README.md
 
 # Local-only internal docs — never published
