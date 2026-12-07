@@ -1,8 +1,8 @@
 # Figma MCP Log
 
-[![npm](https://img.shields.io/npm/v/figma-mcp-console?color=cb3837&logo=npm)](https://www.npmjs.com/package/figma-mcp-console)
+[![npm](https://img.shields.io/npm/v/figma-mcp-log?color=cb3837&logo=npm)](https://www.npmjs.com/package/figma-mcp-log)
 [![MCP](https://img.shields.io/badge/MCP-Compatible-blue)](https://modelcontextprotocol.io/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://github.com/vophuocthanh/figma-mcp-console/blob/main/LICENSE)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://github.com/vophuocthanh/figma-mcp-log/blob/main/LICENSE)
 
 > **Let your AI assistant design in Figma — no API token, no rate limits.**
 > Works with Claude CLI · Claude Desktop · Codex · VS Code · Cursor · Antigravity · any MCP client.
@@ -74,13 +74,13 @@ Claude, Codex, Cursor and the others are the *clients*: they talk to Figma throu
 
 | AI tool | Add the server | Scope | Project rules file |
 |---|---|---|---|
-| Claude CLI | `claude mcp add figma-console -- npx -y figma-mcp-console@latest` | One project, or all with `--scope user` | `CLAUDE.md` |
+| Claude CLI | `claude mcp add figma-console -- npx -y figma-mcp-log@latest` | One project, or all with `--scope user` | `CLAUDE.md` |
 | Claude Desktop | `claude_desktop_config.json` | Global | Project instructions |
-| Codex CLI | `codex mcp add figma-console -- npx -y figma-mcp-console@latest` | Global (`~/.codex/config.toml`) | `AGENTS.md` |
+| Codex CLI | `codex mcp add figma-console -- npx -y figma-mcp-log@latest` | Global (`~/.codex/config.toml`) | `AGENTS.md` |
 | Cursor | `.cursor/mcp.json` | Project | `.cursorrules` |
 | VS Code (Copilot, Agent mode) | `.vscode/mcp.json` | Project | `.github/copilot-instructions.md` |
 | Antigravity | `mcp_config.json` | Global | — |
-| Windsurf, Cline, opencode, Gemini CLI, Zed, … | `npx -y figma-mcp-console@latest` over stdio | Depends on the client | `.windsurfrules`, `AGENTS.md`, … |
+| Windsurf, Cline, opencode, Gemini CLI, Zed, … | `npx -y figma-mcp-log@latest` over stdio | Depends on the client | `.windsurfrules`, `AGENTS.md`, … |
 
 > Exported assets and token files are written relative to the folder the server runs in. Project-scoped setups (Claude CLI, Cursor, VS Code) put them in your project automatically. With a global setup, tell the AI an explicit path.
 
@@ -141,13 +141,13 @@ There is nothing to install by hand. Your AI tool starts the server with `npx`, 
 For **one project**, run this inside the project folder:
 
 ```sh
-claude mcp add figma-console -- npx -y figma-mcp-console@latest
+claude mcp add figma-console -- npx -y figma-mcp-log@latest
 ```
 
 For **all your projects**, add it once for your user:
 
 ```sh
-claude mcp add --scope user figma-console -- npx -y figma-mcp-console@latest
+claude mcp add --scope user figma-console -- npx -y figma-mcp-log@latest
 ```
 
 Both behave the same at runtime: each Claude session starts its own server in the folder you opened, and all sessions share one local bridge to Figma.
@@ -159,7 +159,7 @@ Or commit it for your team in the project's `.mcp.json`:
   "mcpServers": {
     "figma-console": {
       "command": "npx",
-      "args": ["-y", "figma-mcp-console@latest"]
+      "args": ["-y", "figma-mcp-log@latest"]
     }
   }
 }
@@ -180,13 +180,13 @@ Or commit it for your team in the project's `.mcp.json`:
   "mcpServers": {
     "figma-console": {
       "command": "npx",
-      "args": ["-y", "figma-mcp-console@latest"]
+      "args": ["-y", "figma-mcp-log@latest"]
     }
   }
 }
 ```
 
-On Windows use `"command": "cmd"` and `"args": ["/c", "npx", "-y", "figma-mcp-console@latest"]`.
+On Windows use `"command": "cmd"` and `"args": ["/c", "npx", "-y", "figma-mcp-log@latest"]`.
 
 3. Quit Claude Desktop completely and open it again.
 
@@ -200,7 +200,7 @@ On Windows use `"command": "cmd"` and `"args": ["/c", "npx", "-y", "figma-mcp-co
 <summary><b>Codex CLI</b></summary>
 
 ```sh
-codex mcp add figma-console -- npx -y figma-mcp-console@latest
+codex mcp add figma-console -- npx -y figma-mcp-log@latest
 ```
 
 Or add it to `~/.codex/config.toml`:
@@ -208,7 +208,7 @@ Or add it to `~/.codex/config.toml`:
 ```toml
 [mcp_servers.figma-console]
 command = "npx"
-args = ["-y", "figma-mcp-console@latest"]
+args = ["-y", "figma-mcp-log@latest"]
 ```
 
 **Check:** `codex mcp list` shows `figma-console`.
@@ -226,7 +226,7 @@ Create `.vscode/mcp.json` in your project (or run **Command Palette → "MCP: Ad
     "figma-console": {
       "type": "stdio",
       "command": "npx",
-      "args": ["-y", "figma-mcp-console@latest"],
+      "args": ["-y", "figma-mcp-log@latest"],
       "cwd": "${workspaceFolder}"
     }
   }
@@ -249,7 +249,7 @@ Create `.cursor/mcp.json` in your project (or **Settings → MCP → Add new MCP
   "mcpServers": {
     "figma-console": {
       "command": "npx",
-      "args": ["-y", "figma-mcp-console@latest"]
+      "args": ["-y", "figma-mcp-log@latest"]
     }
   }
 }
@@ -269,7 +269,7 @@ Agent panel → **MCP Servers → Manage MCP servers → View raw config** (`mcp
   "mcpServers": {
     "figma-console": {
       "command": "npx",
-      "args": ["-y", "figma-mcp-console@latest"]
+      "args": ["-y", "figma-mcp-log@latest"]
     }
   }
 }
@@ -282,7 +282,7 @@ Click **Refresh** after saving.
 <details>
 <summary><b>Other MCP clients (opencode, Windsurf, Cline, Gemini CLI, Zed, …)</b></summary>
 
-Any client that speaks MCP over stdio works. Use command `npx` with args `["-y", "figma-mcp-console@latest"]`, and set the working directory to your project if the client allows it.
+Any client that speaks MCP over stdio works. Use command `npx` with args `["-y", "figma-mcp-log@latest"]`, and set the working directory to your project if the client allows it.
 
 </details>
 
@@ -294,7 +294,7 @@ Any client that speaks MCP over stdio works. Use command `npx` with args `["-y",
 | `FIGMA_MCP_READONLY=1` | Only tools that never change the Figma file are offered (see [Read-only mode](#-read-only-mode)) |
 | `FIGMA_MCP_PORT=2001` | Use another bridge port if 2000 is taken. Must be 2000–2009, the ports the plugin looks on |
 
-Example for Claude CLI: `claude mcp add -e FIGMA_MCP_READONLY=1 figma-console -- npx -y figma-mcp-console@latest`
+Example for Claude CLI: `claude mcp add -e FIGMA_MCP_READONLY=1 figma-console -- npx -y figma-mcp-log@latest`
 
 </details>
 
@@ -304,8 +304,8 @@ Example for Claude CLI: `claude mcp add -e FIGMA_MCP_READONLY=1 figma-console --
 
 | Option | How | Best for |
 |---|---|---|
-| **A. Download (recommended)** | Download **[plugin.zip](https://github.com/vophuocthanh/figma-mcp-console/releases/latest)** and unzip it | Most people |
-| **B. Command** | Run `npx figma-mcp-console install-plugin`. It copies the plugin to `~/figma-mcp-console-plugin` and opens that folder | When the download is blocked |
+| **A. Download (recommended)** | Download **[plugin.zip](https://github.com/vophuocthanh/figma-mcp-log/releases/latest)** and unzip it | Most people |
+| **B. Command** | Run `npx figma-mcp-log install-plugin`. It copies the plugin to `~/figma-mcp-log-plugin` and opens that folder | When the download is blocked |
 | **C. From source** | `git clone` this repo and use the `plugin/` folder as it is | Contributors, or to try unreleased changes |
 
 You should now have a folder with three files: `manifest.json`, `code.js`, `ui.html`.
@@ -393,13 +393,13 @@ Wait until I select a frame in Figma, then write the React component for it.
 ### Using your own build (contributors)
 
 ```sh
-git clone https://github.com/vophuocthanh/figma-mcp-console.git
-cd figma-mcp-console
+git clone https://github.com/vophuocthanh/figma-mcp-log.git
+cd figma-mcp-log
 make test      # Go + plugin tests
 make build     # dist/figma-mcp (server) and dist/plugin.zip
 ```
 
-Point your AI tool at the binary instead of `npx`, for example `claude mcp add figma-console -- /path/to/figma-mcp-console/dist/figma-mcp`, and import `plugin/manifest.json` in Figma. After changing plugin code, just close and reopen the plugin window. After changing server code, rebuild and restart the AI tool.
+Point your AI tool at the binary instead of `npx`, for example `claude mcp add figma-console -- /path/to/figma-mcp-log/dist/figma-mcp`, and import `plugin/manifest.json` in Figma. After changing plugin code, just close and reopen the plugin window. After changing server code, rebuild and restart the AI tool.
 
 ---
 
@@ -451,6 +451,8 @@ Want the AI to read designs but never change them? Set `FIGMA_MCP_READONLY=1` on
 
 ## 📄 License
 
-[MIT](https://github.com/vophuocthanh/figma-mcp-console/blob/main/LICENSE) — © [ThanhDev](https://github.com/vophuocthanh)
+[MIT](https://github.com/vophuocthanh/figma-mcp-log/blob/main/LICENSE) — © [ThanhDev](https://github.com/vophuocthanh)
+
+> Forked from [hoangann2000/figma-mcp-console](https://github.com/hoangann2000/figma-mcp-console) by T.ann. Thanks for the original work.
 
 > This is an independent community project, not affiliated with or endorsed by Figma, Inc. "Figma" is a trademark of Figma, Inc.

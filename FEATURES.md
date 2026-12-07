@@ -11,7 +11,7 @@ AI client ──(MCP stdio)──▶ server Go (figma-mcp) ──(WebSocket loca
 - **Server Go** (`cmd/figma-mcp`, `internal/`): nói chuyện MCP với AI, đăng ký 69 tool.
 - **Bridge** (`internal/bridge`): một cổng cục bộ `localhost:2000` dùng chung. Server MCP nào chạy trước sẽ giữ cổng, các server sau tự nối vào. Nếu chủ cổng thoát, session khác tiếp quản trong ~1 giây.
 - **Plugin Figma** (`plugin/`): chạy trong Figma Desktop, thực thi lệnh bằng Plugin API rồi trả kết quả.
-- **npm** (`npm/`): phát hành qua `npx figma-mcp-console`, có lệnh `install-plugin` để tải plugin về máy.
+- **npm** (`npm/`): phát hành qua `npx figma-mcp-log`, có lệnh `install-plugin` để tải plugin về máy.
 
 ## 69 tool MCP
 
@@ -154,7 +154,7 @@ Lỗi từ plugin nêu rõ tên, id và loại node, kèm bước nên làm ti�
 Đặt biến môi trường `FIGMA_MCP_READONLY=1` khi chạy server thì chỉ các tool không sửa file Figma được đăng ký: đọc (`get_*`, `find_nodes`, `list_*`, `wait_for_selection`), `get_screenshot`, và các tool chỉ ghi file vào project (`download_assets`, `export_tokens`, `compare_images`). Prompt `design_workflow` cũng bị ẩn. Ví dụ với Claude CLI:
 
 ```
-claude mcp add figma-console -e FIGMA_MCP_READONLY=1 -- npx -y figma-mcp-console@latest
+claude mcp add figma-console -e FIGMA_MCP_READONLY=1 -- npx -y figma-mcp-log@latest
 ```
 
 ## Cổng kết nối
@@ -195,4 +195,4 @@ Bridge mặc định nghe cổng 2000. Nếu cổng bị app khác chiếm, ch�
 - Tool FigJam, `create_vector_from_svg`, `set_reactions`, component property và annotation chạy theo API của Figma, mình mới thử với Figma giả nên chưa kiểm chứng trên Figma thật.
 - `children` lồng nhau: cấp đầu có schema đầy đủ, các cấp sâu hơn là object tự do cùng dạng (schema generator của MCP SDK không nhận kiểu đệ quy). Plugin xử lý mọi độ sâu.
 - Cổng bridge chỉ nằm trong 2000–2009 (xem phần cổng ở trên); cổng khác thì plugin không tìm thấy.
-- Module Go, badge và link tải plugin trong README đã trỏ về `vophuocthanh/figma-mcp-console`. `git remote origin` và tên gói npm `figma-mcp-console` vẫn là của repo gốc, chưa đổi.
+- Link repo, badge và link tải plugin trỏ về `vophuocthanh/figma-mcp-log`; đường dẫn module Go vẫn là `github.com/vophuocthanh/figma-mcp-console` (chỉ là tên nội bộ). Gói npm là `figma-mcp-log` (tài khoản `thanhdev2003`); gói `figma-mcp-console` trên npm là của repo gốc.

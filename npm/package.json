@@ -1,12 +1,12 @@
 {
-  "name": "figma-mcp-console",
-  "version": "0.6.0",
+  "name": "figma-mcp-log",
+  "version": "1.0.0",
   "scripts": {
     "prepublishOnly": "cp ../README.md ./README.md"
   },
   "description": "Figma MCP server for AI coding assistants — real-time read/write via a Figma Desktop plugin. No API token, no rate limits.",
   "bin": {
-    "figma-mcp-console": "run.js"
+    "figma-mcp-log": "run.js"
   },
   "files": [
     "run.js",
@@ -17,11 +17,11 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/vophuocthanh/figma-mcp-console.git"
+    "url": "git+https://github.com/vophuocthanh/figma-mcp-log.git"
   },
-  "homepage": "https://github.com/vophuocthanh/figma-mcp-console#readme",
+  "homepage": "https://github.com/vophuocthanh/figma-mcp-log#readme",
   "bugs": {
-    "url": "https://github.com/vophuocthanh/figma-mcp-console/issues"
+    "url": "https://github.com/vophuocthanh/figma-mcp-log/issues"
   },
   "keywords": [
     "figma",
