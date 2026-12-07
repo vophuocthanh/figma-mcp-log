@@ -258,6 +258,9 @@ func registerCompare(s *mcp.Server, b *bridge.Router) {
 		if err := png.Encode(&buf, res.Overlay); err != nil {
 			return nil, nil, err
 		}
+		if shot.Scale > 0 {
+			scale = shot.Scale // the plugin lowers the scale for frames over 2000px
+		}
 		text := compareReport(res, fw, fh, scale, threshold)
 		if diffDest != "" {
 			if err := os.MkdirAll(filepath.Dir(diffDest), 0o755); err != nil {

@@ -15,3 +15,7 @@ jobs:
           go-version: stable
       - run: go vet ./...
       - run: go test -race ./...
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node --test test/*.test.js

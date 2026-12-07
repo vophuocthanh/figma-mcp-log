@@ -182,14 +182,16 @@ type setNoteArgs struct {
 
 type getNotesArgs struct {
 	fileArg
-	NodeID string `json:"node_id,omitempty" jsonschema:"read the notes of this node; omit to list every node on the current page that has an AI note"`
+	NodeID   string `json:"node_id,omitempty" jsonschema:"read the notes of this node; omit to list every node on the current page that has an AI note"`
+	AllPages bool   `json:"all_pages,omitempty" jsonschema:"when listing, search every page instead of the current one"`
 }
 
 // registerExtra wires the tools added after the first release.
 func registerExtra(s *mcp.Server, b *bridge.Router) {
 	registerBridged[emptyArgs](s, b, "undo",
-		"Undo the most recent change the AI made (one command, or one whole batch). Behavior comes from Figma's plugin undo; "+
-			"it reverts the last step only, so check with get_screenshot before assuming earlier steps are undone.",
+		"Undo the most recent change in the file (one AI command or one whole batch counts as one step). It uses Figma's undo, so "+
+			"if the user edited the file after your last command, the user's edit is what gets undone: only call it right after your own change. "+
+			"It reverts one step only; check with get_screenshot before assuming earlier steps are undone.",
 		bridge.DefaultTimeout)
 	registerBridged[emptyArgs](s, b, "list_pages",
 		"List the pages of the file with their IDs and which one is current. create_* tools add to the current page.",

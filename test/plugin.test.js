@@ -279,3 +279,92 @@ test("notes: set, read back, list and remove", async () => {
   assert.strictEqual(hidden.annotated, undefined);
   assert.strictEqual(nodes.get(f.id).annotations.length, 1);
 });
+
+test("create_* without x/y (as Go sends x: 0) defaults to 0", async () => {
+  const { call } = load();
+  for (const tool of ["create_frame", "create_rectangle", "create_ellipse", "create_line"]) {
+    const res = await call(tool, { width: 10, height: 10 });
+    assert.ok(!res.error, tool + ": " + res.error);
+    assert.strictEqual(res.result.x, 0);
+  }
+  const t = await call("create_text", { text: "hi" });
+  assert.ok(!t.error, t.error);
+});
+
+test("get_screenshot reports the scale it actually used", async () => {
+  const { call } = load();
+  const f = (await call("create_frame", { width: 4000, height: 100 })).result;
+  assert.strictEqual((await call("get_screenshot", { node_id: f.id, scale: 1 })).result.scale, 0.5);
+});
+
+test("set_selection does not add an undo point", async () => {
+  const { call, calls } = load();
+  const f = (await call("create_frame", { width: 10, height: 10 })).result;
+  calls.length = 0;
+  await call("set_selection", { node_ids: [f.id] });
+  assert.deepStrictEqual(calls, []);
+});
+
+test("the selection panel skips SVG export for sections and very large nodes", async () => {
+  const { call, nodes, figma, messages, emit } = load();
+  const sec = (await call("create_section", { name: "s" })).result;
+  const big = (await call("create_rectangle", { width: 3000, height: 3000 })).result;
+  const icon = (await call("create_rectangle", { width: 24, height: 24 })).result;
+  for (const id of [sec.id, big.id, icon.id]) nodes.get(id).exported = undefined;
+  figma.currentPage.selection = [sec.id, big.id, icon.id].map((id) => nodes.get(id));
+  emit("selectionchange");
+  await new Promise((r) => setTimeout(r, 0));
+  const items = messages.filter((m) => m.selection).pop().selection;
+  assert.match(items[0].svgError, /too large/);
+  assert.match(items[1].svgError, /too large/);
+  assert.ok(items[2].svg !== undefined && !items[2].svgError);
+  assert.strictEqual(nodes.get(big.id).exported, undefined); // never exported
+});
+
+test("get_design_context css lists the styled runs of a mixed text layer", async () => {
+  const { call, nodes, figma } = load();
+  const t = (await call("create_text", { text: "Build faster" })).result;
+  const n = nodes.get(t.id);
+  n.fontName = figma.mixed;
+  Object.assign(n, { lineHeight: { unit: "AUTO" }, letterSpacing: { unit: "PIXELS", value: 0 } });
+  n.getStyledTextSegments = () => [
+    { characters: "Build ", fontName: { family: "Inter", style: "Regular" }, fontSize: 32, fills: [{ type: "SOLID", color: { r: 0, g: 0, b: 0 } }], textDecoration: "NONE" },
+    { characters: "faster", fontName: { family: "Inter", style: "Bold Italic" }, fontSize: 32, fills: [{ type: "SOLID", color: { r: 1, g: 0, b: 0 } }], textDecoration: "UNDERLINE" },
+  ];
+  const out = (await call("get_design_context", { node_id: t.id, format: "css" })).result;
+  assert.strictEqual(out.css.fontFamily, "mixed");
+  assert.deepStrictEqual(plain(out.segments), [
+    { text: "Build ", css: { fontSize: 32, color: "#000000", fontFamily: "Inter", fontWeight: 400 } },
+    { text: "faster", css: { fontSize: 32, color: "#ff0000", fontFamily: "Inter", fontWeight: 700, fontStyle: "italic", textDecoration: "underline" } },
+  ]);
+});
+
+test("find_nodes and get_node_notes search every page with all_pages", async () => {
+  const { call } = load();
+  await call("create_frame", { name: "Primary button", width: 10, height: 10 });
+  const p2 = (await call("create_page", { name: "Second", switch_to: true })).result;
+  const other = (await call("create_frame", { name: "Primary button", width: 10, height: 10 })).result;
+  await call("set_node_note", { node_id: other.id, note: "check", annotate: false });
+  await call("set_current_page", { page_id: (await call("list_pages", {})).result[0].id });
+  assert.strictEqual((await call("find_nodes", { name: "primary" })).result.total, 1);
+  const all = (await call("find_nodes", { name: "primary", all_pages: true })).result;
+  assert.strictEqual(all.total, 2);
+  assert.strictEqual(all.nodes[1].page, "Second");
+  assert.strictEqual(all.nodes[1].pageId, p2.id);
+  assert.strictEqual((await call("get_node_notes", {})).result.total, 0);
+  assert.strictEqual((await call("get_node_notes", { all_pages: true })).result.nodes[0].page, "Second");
+});
+
+test("import_tokens rejects a bad file before writing anything", async () => {
+  const { call, variables } = load();
+  for (const [bad, msg] of [
+    [{ name: "x", type: "FLOAT", values: { light: "big" } }, /not a number/],
+    [{ name: "x", type: "COLOR", values: { dusk: "#000000" } }, /unknown mode "dusk"/],
+    [{ name: "x", type: "COLOR", values: { light: "{nowhere}" } }, /not in the file or the tokens/],
+  ]) {
+    const res = await call("import_tokens", { collections: [{ name: "c", modes: ["light"], variables: [{ name: "ok", type: "COLOR", values: { light: "#000000" } }, bad] }] });
+    assert.match(res.error, msg);
+    assert.strictEqual(variables.cols.length, 0);
+    assert.strictEqual(variables.vars.length, 0);
+  }
+});

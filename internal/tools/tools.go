@@ -66,7 +66,7 @@ type nodeInfoArgs struct {
 	fileArg
 	NodeID string `json:"node_id" jsonschema:"Figma node ID, e.g. \"12:34\""`
 	Depth  int    `json:"depth,omitempty" jsonschema:"how many levels of children to include (default 2)"`
-	Format string `json:"format,omitempty" jsonschema:"raw (default): Figma properties as-is. css: normalized, code-ready values per node (flex layout, sizing, colors as hex/rgba, border, radius, shadow, typography) plus the names of bound variables/styles and the main component of instances"`
+	Format string `json:"format,omitempty" jsonschema:"raw (default): Figma properties as-is. css: normalized, code-ready values per node (flex layout, sizing, colors as hex/rgba, border, radius, shadow, typography) plus the names of bound variables/styles and the main component of instances. A text layer with several styles (e.g. one bold word) also lists each run under segments"`
 }
 
 // layoutSizing is shared by every create_* tool: it only works once the node
@@ -149,6 +149,7 @@ type findArgs struct {
 	Text       string   `json:"text,omitempty" jsonschema:"case-insensitive substring to match against TEXT node content"`
 	Types      []string `json:"types,omitempty" jsonschema:"node types to include, e.g. FRAME, TEXT, COMPONENT, INSTANCE, RECTANGLE"`
 	MaxResults int      `json:"max_results,omitempty" jsonschema:"maximum nodes to return (default 50)"`
+	AllPages   bool     `json:"all_pages,omitempty" jsonschema:"search every page of the file instead of the current one; results then include page and pageId"`
 }
 
 type groupArgs struct {
@@ -472,6 +473,7 @@ type screenshotResult struct {
 	Data   string  `json:"data"`
 	Width  float64 `json:"width"`
 	Height float64 `json:"height"`
+	Scale  float64 `json:"scale"` // scale actually used; the plugin caps output at 2000px
 }
 
 // Register adds all Figma tools to the MCP server.
@@ -527,7 +529,7 @@ func Register(s *mcp.Server, b *bridge.Router) {
 		"Create a new text layer with the given content, optionally with a specific font family and style.",
 		bridge.DefaultTimeout)
 	registerBridged[findArgs](s, b, "find_nodes",
-		"Find nodes in the current page (or a subtree) by layer name, text content and/or node type. "+
+		"Find nodes in the current page (or a subtree, or every page with all_pages) by layer name, text content and/or node type. "+
 			"Use this instead of walking the tree in large files.",
 		bridge.DefaultTimeout)
 	registerBridged[groupArgs](s, b, "group_nodes",
@@ -630,7 +632,7 @@ func Register(s *mcp.Server, b *bridge.Router) {
 		"Run several plugin tools in one call, in order, stopping at the first error. Much faster than separate calls for building a layout. "+
 			"Later steps can use earlier results: a string like \"$1.id\" in args becomes step 1's result field. "+
 			"Returns every completed step's result; on failure also the failing step and message (earlier steps stay applied). "+
-			"Not available inside batch: batch, get_screenshot, download_assets, import_image, list_files.",
+			"Not available inside batch: batch, get_screenshot, download_assets, import_image, undo, wait_for_selection.",
 		screenshotTimeout)
 	registerBridged[setSelectionArgs](s, b, "set_selection",
 		"Select the given nodes in Figma and scroll the viewport to show them.",

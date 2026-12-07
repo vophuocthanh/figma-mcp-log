@@ -18,6 +18,18 @@ function load(opts = {}) {
         layoutSizingHorizontal: "FIXED", layoutSizingVertical: "FIXED",
       });
       this.strokeAlign = "INSIDE";
+      // Figma rejects non-numbers for x/y (e.g. undefined from an omitted field)
+      for (const k of ["x", "y"]) {
+        let v = this[k];
+        Object.defineProperty(this, k, {
+          enumerable: true,
+          get: () => v,
+          set: (n) => {
+            if (typeof n !== "number" || Number.isNaN(n)) throw new Error("in set_" + k + ": expected number, got " + n);
+            v = n;
+          },
+        });
+      }
       // only containers can hold children, as in Figma ("appendChild" in node)
       if (["PAGE", "FRAME", "GROUP", "COMPONENT", "COMPONENT_SET", "SECTION", "BOOLEAN_OPERATION"].includes(type)) {
         this.appendChild = (c) => this.insertChild(this.children.length, c);
