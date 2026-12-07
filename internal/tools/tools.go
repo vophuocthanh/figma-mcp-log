@@ -264,17 +264,19 @@ type deleteArgs struct {
 }
 
 type autoLayoutSpec struct {
-	LayoutMode        string   `json:"layout_mode" jsonschema:"HORIZONTAL, VERTICAL, or NONE to remove auto-layout"`
-	ItemSpacing       *float64 `json:"item_spacing,omitempty" jsonschema:"gap between children in pixels"`
-	Padding           *float64 `json:"padding,omitempty" jsonschema:"uniform padding on all four sides"`
-	PaddingTop        *float64 `json:"padding_top,omitempty" jsonschema:"top padding (overrides padding)"`
-	PaddingRight      *float64 `json:"padding_right,omitempty" jsonschema:"right padding (overrides padding)"`
-	PaddingBottom     *float64 `json:"padding_bottom,omitempty" jsonschema:"bottom padding (overrides padding)"`
-	PaddingLeft       *float64 `json:"padding_left,omitempty" jsonschema:"left padding (overrides padding)"`
-	PrimaryAxisAlign  string   `json:"primary_axis_align,omitempty" jsonschema:"MIN, CENTER, MAX, or SPACE_BETWEEN"`
-	CounterAxisAlign  string   `json:"counter_axis_align,omitempty" jsonschema:"MIN, CENTER, MAX, or BASELINE"`
-	PrimaryAxisSizing string   `json:"primary_axis_sizing,omitempty" jsonschema:"FIXED or AUTO (hug contents)"`
-	CounterAxisSizing string   `json:"counter_axis_sizing,omitempty" jsonschema:"FIXED or AUTO (hug contents)"`
+	LayoutMode         string   `json:"layout_mode" jsonschema:"HORIZONTAL, VERTICAL, or NONE to remove auto-layout"`
+	ItemSpacing        *float64 `json:"item_spacing,omitempty" jsonschema:"gap between children in pixels"`
+	Padding            *float64 `json:"padding,omitempty" jsonschema:"uniform padding on all four sides"`
+	PaddingTop         *float64 `json:"padding_top,omitempty" jsonschema:"top padding (overrides padding)"`
+	PaddingRight       *float64 `json:"padding_right,omitempty" jsonschema:"right padding (overrides padding)"`
+	PaddingBottom      *float64 `json:"padding_bottom,omitempty" jsonschema:"bottom padding (overrides padding)"`
+	PaddingLeft        *float64 `json:"padding_left,omitempty" jsonschema:"left padding (overrides padding)"`
+	PrimaryAxisAlign   string   `json:"primary_axis_align,omitempty" jsonschema:"MIN, CENTER, MAX, or SPACE_BETWEEN"`
+	CounterAxisAlign   string   `json:"counter_axis_align,omitempty" jsonschema:"MIN, CENTER, MAX, or BASELINE"`
+	PrimaryAxisSizing  string   `json:"primary_axis_sizing,omitempty" jsonschema:"FIXED or AUTO (hug contents)"`
+	CounterAxisSizing  string   `json:"counter_axis_sizing,omitempty" jsonschema:"FIXED or AUTO (hug contents)"`
+	LayoutWrap         string   `json:"layout_wrap,omitempty" jsonschema:"WRAP to let children flow onto new rows (tag lists, card grids; HORIZONTAL only) or NO_WRAP"`
+	CounterAxisSpacing *float64 `json:"counter_axis_spacing,omitempty" jsonschema:"gap between wrapped rows in pixels (with layout_wrap WRAP)"`
 }
 
 type autoLayoutArgs struct {
@@ -450,6 +452,10 @@ type setNodePropsArgs struct {
 	Locked       *bool            `json:"locked,omitempty" jsonschema:"lock or unlock the layer"`
 	ClipsContent *bool            `json:"clips_content,omitempty" jsonschema:"clip children to the frame bounds (overflow hidden)"`
 	BlendMode    string           `json:"blend_mode,omitempty" jsonschema:"e.g. NORMAL, MULTIPLY, SCREEN, OVERLAY, DARKEN, LIGHTEN"`
+	MinWidth     *float64         `json:"min_width,omitempty" jsonschema:"minimum width in pixels, for auto-layout frames and their children (e.g. a FILL button that must stay at least 120px)"`
+	MaxWidth     *float64         `json:"max_width,omitempty" jsonschema:"maximum width in pixels, for auto-layout frames and their children (e.g. a text column capped at 640px)"`
+	MinHeight    *float64         `json:"min_height,omitempty" jsonschema:"minimum height in pixels, for auto-layout frames and their children"`
+	MaxHeight    *float64         `json:"max_height,omitempty" jsonschema:"maximum height in pixels, for auto-layout frames and their children"`
 	Constraints  *constraintsSpec `json:"constraints,omitempty" jsonschema:"resize constraints relative to the parent frame"`
 }
 
@@ -624,7 +630,7 @@ func Register(s *mcp.Server, b *bridge.Router) {
 		"Set drop shadow, inner shadow or blur effects on a node, replacing its existing effects.",
 		bridge.DefaultTimeout)
 	registerBridged[setNodePropsArgs](s, b, "set_node_props",
-		"Set layer properties no other tool covers: opacity, rotation, visible, locked, clips_content, blend_mode, constraints, "+
+		"Set layer properties no other tool covers: opacity, rotation, visible, locked, clips_content, blend_mode, constraints, min/max width and height, "+
 			"and layout_sizing_horizontal/vertical (FIXED, HUG or FILL) for a child of an auto-layout frame. "+
 			"Use FILL on children that should stretch to the container; it makes designs responsive instead of fixed-size.",
 		bridge.DefaultTimeout)

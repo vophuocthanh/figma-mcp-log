@@ -368,3 +368,23 @@ test("import_tokens rejects a bad file before writing anything", async () => {
     assert.strictEqual(variables.vars.length, 0);
   }
 });
+
+test("auto-layout wrap, row gap and min/max size are set and read back as css", async () => {
+  const { call, nodes } = load();
+  const f = (await call("create_frame", {
+    width: 300, height: 100,
+    auto_layout: { layout_mode: "HORIZONTAL", item_spacing: 8, layout_wrap: "WRAP", counter_axis_spacing: 12 },
+  })).result;
+  const n = nodes.get(f.id);
+  assert.strictEqual(n.layoutWrap, "WRAP");
+  assert.strictEqual(n.counterAxisSpacing, 12);
+  await call("set_node_props", { node_id: f.id, min_width: 120, max_width: 640 });
+  assert.deepStrictEqual([n.minWidth, n.maxWidth], [120, 640]);
+  n.primaryAxisAlignItems = "MIN";
+  n.counterAxisAlignItems = "MIN";
+  const css = (await call("get_design_context", { node_id: f.id, format: "css" })).result.css;
+  assert.deepStrictEqual([css.flexWrap, css.gap, css.rowGap, css.minWidth, css.maxWidth], ["wrap", 8, 12, 120, 640]);
+  const v = (await call("create_frame", { width: 10, height: 10, auto_layout: { layout_mode: "VERTICAL" } })).result;
+  const bad = await call("set_auto_layout", { node_id: v.id, layout_mode: "VERTICAL", layout_wrap: "WRAP" });
+  assert.match(bad.error, /HORIZONTAL/);
+});

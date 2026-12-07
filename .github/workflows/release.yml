@@ -1,13 +1,17 @@
 name: release
 
-# On pushing tag vX.Y.Z → package plugin/ into plugin.zip and create a GitHub Release.
-# (Binaries are distributed via npm; no build needed here.)
+# Push a tag vX.Y.Z (matching npm/package.json) → test, publish figma-mcp-log to
+# npm with Trusted Publishing (OIDC: no token, no OTP, adds provenance), and
+# create a GitHub Release with plugin.zip, the 6 binaries and SHA256SUMS.
+# One-time setup on npmjs.com: package Settings → Trusted Publisher → GitHub
+# Actions, user vophuocthanh, repo figma-mcp-log, workflow release.yml.
 on:
   push:
     tags: ["v*"]
 
 permissions:
-  contents: write
+  contents: write # create the GitHub Release
+  id-token: write # OIDC token for npm Trusted Publishing
 
 jobs:
   release:
@@ -15,10 +19,42 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Package Figma plugin
-        run: cd plugin && zip -r ../plugin.zip .
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
 
-      - name: Create GitHub release with plugin.zip
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+
+      - name: Use an npm that supports Trusted Publishing (11.5.1+)
+        run: npm install -g npm@latest
+
+      - name: Tag must match npm/package.json version
+        run: |
+          want="v$(node -p "require('./npm/package.json').version")"
+          if [ "$want" != "$GITHUB_REF_NAME" ]; then
+            echo "tag $GITHUB_REF_NAME does not match npm/package.json ($want)"; exit 1
+          fi
+
+      - name: Test
+        run: |
+          go vet ./...
+          go test ./...
+          node --test test/*.test.js
+
+      - name: Build npm binaries
+        run: bash npm/build.sh
+
+      - name: Publish to npm
+        working-directory: npm
+        run: npm publish
+
+      - name: Build release assets
+        run: make release
+
+      - name: Create GitHub Release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh release create "${GITHUB_REF_NAME}" plugin.zip --title "${GITHUB_REF_NAME}" --generate-notes
+        run: gh release create "$GITHUB_REF_NAME" dist/release/* --title "$GITHUB_REF_NAME" --generate-notes

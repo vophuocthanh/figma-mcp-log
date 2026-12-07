@@ -16,6 +16,7 @@ function load(opts = {}) {
         constraints: { horizontal: "MIN", vertical: "MIN" }, cornerRadius: 0, layoutMode: "NONE", strokeWeight: 1,
         paddingTop: 0, paddingRight: 0, paddingBottom: 0, paddingLeft: 0, itemSpacing: 0,
         layoutSizingHorizontal: "FIXED", layoutSizingVertical: "FIXED",
+        layoutWrap: "NO_WRAP", counterAxisSpacing: null, minWidth: null, maxWidth: null, minHeight: null, maxHeight: null,
       });
       this.strokeAlign = "INSIDE";
       // Figma rejects non-numbers for x/y (e.g. undefined from an omitted field)

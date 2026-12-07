@@ -497,6 +497,13 @@ const handlers = {
     if (params.counter_axis_align) n.counterAxisAlignItems = params.counter_axis_align
     if (params.primary_axis_sizing) n.primaryAxisSizingMode = params.primary_axis_sizing
     if (params.counter_axis_sizing) n.counterAxisSizingMode = params.counter_axis_sizing
+    if (params.layout_wrap) {
+      if (params.layout_wrap === 'WRAP' && n.layoutMode !== 'HORIZONTAL')
+        throw cant(n, 'cannot wrap a VERTICAL auto-layout', 'Wrap only works with layout_mode HORIZONTAL')
+      n.layoutWrap = params.layout_wrap
+    }
+    // counterAxisSpacing is the gap between wrapped rows; Figma ignores it without WRAP.
+    if (params.counter_axis_spacing !== undefined) n.counterAxisSpacing = params.counter_axis_spacing
     return summarize(n)
   },
 
@@ -556,6 +563,10 @@ const handlers = {
     set('locked', 'locked', params.locked)
     set('clips_content', 'clipsContent', params.clips_content)
     set('blend_mode', 'blendMode', params.blend_mode)
+    set('min_width', 'minWidth', params.min_width)
+    set('max_width', 'maxWidth', params.max_width)
+    set('min_height', 'minHeight', params.min_height)
+    set('max_height', 'maxHeight', params.max_height)
     if (params.constraints) {
       if (!('constraints' in n))
         throw cant(
@@ -1795,12 +1806,17 @@ async function describe(n, depth) {
   if ('layoutMode' in n && n.layoutMode !== 'NONE') {
     css.display = 'flex'
     css.flexDirection = n.layoutMode === 'HORIZONTAL' ? 'row' : 'column'
-    if (n.layoutWrap === 'WRAP') css.flexWrap = 'wrap'
     css.gap = r2(n.itemSpacing)
+    if (n.layoutWrap === 'WRAP') {
+      css.flexWrap = 'wrap'
+      if (typeof n.counterAxisSpacing === 'number') css.rowGap = r2(n.counterAxisSpacing)
+    }
     css.padding = box(n.paddingTop, n.paddingRight, n.paddingBottom, n.paddingLeft)
     css.justifyContent = JUSTIFY[n.primaryAxisAlignItems]
     css.alignItems = JUSTIFY[n.counterAxisAlignItems]
   }
+  for (const k of ['minWidth', 'maxWidth', 'minHeight', 'maxHeight'])
+    if (typeof n[k] === 'number') css[k] = r2(n[k])
   if ('opacity' in n && n.opacity < 1) css.opacity = r2(n.opacity)
   if ('rotation' in n && n.rotation) css.transform = 'rotate(' + r2(-n.rotation) + 'deg)'
   if ('blendMode' in n && n.blendMode !== 'PASS_THROUGH' && n.blendMode !== 'NORMAL') {

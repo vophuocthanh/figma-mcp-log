@@ -401,6 +401,8 @@ make build     # dist/figma-mcp (server) and dist/plugin.zip
 
 Point your AI tool at the binary instead of `npx`, for example `claude mcp add figma-console -- /path/to/figma-mcp-log/dist/figma-mcp`, and import `plugin/manifest.json` in Figma. After changing plugin code, just close and reopen the plugin window. After changing server code, rebuild and restart the AI tool.
 
+**Releasing** (maintainers): set `version` in `npm/package.json`, commit, then push a matching tag, e.g. `git tag v1.1.0 && git push origin v1.1.0`. GitHub Actions runs the tests, publishes to npm with Trusted Publishing (no token or OTP) and creates the GitHub Release with `plugin.zip` and the binaries.
+
 ---
 
 ## 🗂 Multiple files, multiple projects
