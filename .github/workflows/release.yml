@@ -1,10 +1,13 @@
 name: release
 
-# Push a tag vX.Y.Z (matching npm/package.json) → test, publish figma-mcp-log to
-# npm with Trusted Publishing (OIDC: no token, no OTP, adds provenance), and
+# Push a tag vX.Y.Z (matching npm/package.json) → test, publish figma-mcp-log and
+# its 6 platform packages (figma-mcp-log-<os>-<cpu>) to npm with Trusted
+# Publishing (OIDC: no token, no OTP, adds provenance), and
 # create a GitHub Release with plugin.zip, the 6 binaries and SHA256SUMS.
-# One-time setup on npmjs.com: package Settings → Trusted Publisher → GitHub
-# Actions, user vophuocthanh, repo figma-mcp-log, workflow release.yml.
+# One-time setup on npmjs.com, for each of the 7 packages: Settings → Trusted
+# Publisher → GitHub Actions, user vophuocthanh, repo figma-mcp-log, workflow
+# release.yml, allow npm publish. A package must exist first, so publish new
+# package names once by hand with bash npm/build.sh && bash npm/publish.sh.
 on:
   push:
     tags: ["v*"]
@@ -44,12 +47,11 @@ jobs:
           go test ./...
           node --test test/*.test.js
 
-      - name: Build npm binaries
+      - name: Build npm packages
         run: bash npm/build.sh
 
-      - name: Publish to npm
-        working-directory: npm
-        run: npm publish
+      - name: Publish to npm (6 platform packages, then figma-mcp-log)
+        run: bash npm/publish.sh
 
       - name: Build release assets
         run: make release
