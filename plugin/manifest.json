@@ -1,0 +1,18 @@
+{
+  "name": "Figma MCP Console",
+  "id": "figma-mcp-console-dev",
+  "api": "1.0.0",
+  "main": "code.js",
+  "ui": "ui.html",
+  "editorType": ["figma", "figjam"],
+  "documentAccess": "dynamic-page",
+  "enablePrivatePluginApi": true,
+  "networkAccess": {
+    "allowedDomains": ["none"],
+    "devAllowedDomains": [
+      "ws://localhost:2000", "ws://localhost:2001", "ws://localhost:2002", "ws://localhost:2003", "ws://localhost:2004",
+      "ws://localhost:2005", "ws://localhost:2006", "ws://localhost:2007", "ws://localhost:2008", "ws://localhost:2009"
+    ],
+    "reasoning": "Connects to a local MCP bridge server so AI assistants can read and edit this file."
+  }
+}
